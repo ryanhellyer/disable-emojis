@@ -13,6 +13,7 @@ if (! function_exists('add_action')) {
         int $priority = 10,
         int $acceptedArgs = 1
     ): void {
+        $GLOBALS['testActions'][$hook][$priority][] = $callback;
     }
 }
 
@@ -32,6 +33,11 @@ if (! function_exists('remove_action')) {
         string|callable $callback,
         int $priority = 10
     ): void {
+        $callbacks = $GLOBALS['testActions'][$hook][$priority] ?? [];
+        $key = array_search($callback, $callbacks, true);
+        if ($key !== false) {
+            unset($GLOBALS['testActions'][$hook][$priority][$key]);
+        }
     }
 }
 

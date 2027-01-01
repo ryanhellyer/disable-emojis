@@ -13,7 +13,27 @@ class EmojiModuleTest extends TestCase
 
     protected function setUp(): void
     {
+        $GLOBALS['testActions'] = [];
         $this->module = new EmojiModule();
+    }
+
+    public function testRemovesAdminEmojiHooksRegisteredAfterInit(): void
+    {
+        foreach ($GLOBALS['testActions']['init'][10] as $callback) {
+            $callback();
+        }
+
+        add_action('admin_print_scripts', 'print_emoji_detection_script');
+        add_action('admin_enqueue_scripts', 'wp_enqueue_emoji_styles');
+        add_action('admin_print_styles', 'print_emoji_styles');
+
+        foreach ($GLOBALS['testActions']['admin_init'][10] ?? [] as $callback) {
+            $callback();
+        }
+
+        $this->assertSame([], $GLOBALS['testActions']['admin_print_scripts'][10]);
+        $this->assertSame([], $GLOBALS['testActions']['admin_enqueue_scripts'][10]);
+        $this->assertSame([], $GLOBALS['testActions']['admin_print_styles'][10]);
     }
 
     public function testDisableEmojisTinymceRemovesWpEmoji(): void
